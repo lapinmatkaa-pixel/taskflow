@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TaskFlow — Günlük Planlayıcı</title>
+  <meta name="description" content="TaskFlow: çevrimdışı çalışan, sade ve mobil öncelikli günlük planlayıcı ve yapılacaklar listesi.">
+  <meta name="theme-color" content="#0b0f1a" id="themeColorMeta">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TaskFlow">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./i18n.js" defer></script>
+  <script src="./db.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <!-- Inline icon sprite. All icons use currentColor. -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 019.8 3.5a7 7 0 1010.7 10.7z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 3.7V5.8L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 010 6M18.3 6.3a8 8 0 010 11.4"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3M8.5 21h7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7 5.5-5.6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/><circle cx="15.8" cy="7" r="2.2"/><circle cx="8.2" cy="17" r="2.2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/></symbol>
+    <symbol id="i-calendar-export" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 12.5v5M9.8 15.3L12 17.5l2.2-2.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 013-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 01-3 3H4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2.2 4L17 12H6"/></symbol>
+    <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1M12 7h8M12 13h8M12 19h8"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1112 0v5.5l1.8 2.2H4.2L6 16.5z"/><path d="M9.8 21a2.4 2.4 0 004.4 0"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L21.5 20h-19L12 3.5z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 14h7M8.5 18h4"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">İçeriğe geç</a>
+
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Kenar çubuğu" data-i18n-aria-label="nav.sidebarAria">
+      <div class="sidebar__head">
+        <button type="button" class="brand" id="brandHomeBtn">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+          <span class="brand__text">
+            <span class="brand__name">TaskFlow</span>
+            <span class="brand__tagline" data-i18n="app.tagline">Planla, yap, tamamla.</span>
+          </span>
+        </button>
+        <button type="button" class="icon-btn icon-btn--ghost sidebar__close" id="sidebarCloseBtn" aria-label="Kenar çubuğunu kapat" data-i18n-aria-label="nav.closeSidebarAria">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar__scroll" aria-label="Ana menü">
+        <p class="sidebar__label" data-i18n="nav.views">Görünümler</p>
+        <ul class="nav-list" id="viewNav">
+          <li>
+            <button type="button" class="nav-item" data-view="all">
+              <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+              <span class="nav-item__text" data-i18n="nav.all">Tüm görevler</span>
+              <span class="nav-count" data-count="all">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="today">
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+              <span class="nav-item__text" data-i18n="nav.today">Bugün</span>
+              <span class="nav-count" data-count="today">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="upcoming">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+              <span class="nav-item__text" data-i18n="nav.upcoming">Yaklaşan</span>
+              <span class="nav-count" data-count="upcoming">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="completed">
+              <svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>
+              <span class="nav-item__text" data-i18n="nav.completed">Tamamlanan</span>
+              <span class="nav-count" data-count="completed">0</span>
+            </button>
+          </li>
+        </ul>
+
+        <p class="sidebar__label" data-i18n="nav.lists">Listeler</p>
+        <ul class="nav-list list-nav" id="listNav"></ul>
+        <button type="button" class="nav-item nav-item--add" id="addListBtn">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          <span class="nav-item__text" data-i18n="nav.addList">Yeni liste</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__foot">
+        <button type="button" class="nav-item nav-item--install" id="installBtn" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-smartphone"></use></svg>
+          <span class="nav-item__text" data-i18n="nav.install">Uygulamayı yükle</span>
+        </button>
+        <button type="button" class="nav-item" id="openSettingsBtn">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+          <span class="nav-item__text" data-i18n="nav.settings">Ayarlar</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button type="button" class="icon-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Menüyü aç veya kapat" data-i18n-aria-label="nav.menuAria">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="topbar__brand" aria-hidden="true">
+          <span class="brand-mark brand-mark--sm"><svg class="icon"><use href="#i-check"></use></svg></span>
+          <span class="topbar__brand-name">TaskFlow</span>
+        </div>
+        <div class="topbar__actions">
+          <button type="button" class="icon-btn" id="openSummaryBtn" aria-label="Gün özetini aç" title="Gün Özeti" data-i18n-aria-label="summary.openAria" data-i18n-title="summary.open">
+            <svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>
+          </button>
+          <button type="button" class="icon-btn" id="themeBtn" aria-label="Temayı değiştir" data-i18n-aria-label="theme.toggleAria">
+            <svg class="icon" aria-hidden="true"><use href="#i-moon" id="themeIconUse"></use></svg>
+          </button>
+          <button type="button" class="icon-btn" id="speakBtn" aria-label="Görünen görevleri sesli oku" data-i18n-aria-label="speak.startAria">
+            <svg class="icon" aria-hidden="true"><use href="#i-volume" id="speakIconUse"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="main" tabindex="-1">
+        <section class="hero" aria-labelledby="viewTitle">
+          <p class="hero__kicker" id="viewKicker"></p>
+          <h1 class="hero__title" id="viewTitle"></h1>
+          <p class="hero__subtitle" id="viewSubtitle"></p>
+        </section>
+
+        <div class="toolbar" role="search">
+          <div class="search-box">
+            <svg class="icon search-box__icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input class="search-box__input" id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Görevlerde ara…" aria-label="Görevlerde ara" data-i18n-placeholder="search.placeholder" data-i18n-aria-label="search.aria">
+            <button type="button" class="search-box__clear" id="searchClearBtn" hidden aria-label="Aramayı temizle" data-i18n-aria-label="search.clear">
+              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+            </button>
+          </div>
+          <button type="button" class="btn btn--soft toolbar__select" id="selectModeBtn" aria-pressed="false" title="Çoklu seçim" data-i18n-title="select.toggle">
+            <svg class="icon" aria-hidden="true"><use href="#i-list-checks"></use></svg>
+            <span id="selectModeLabel" data-i18n="select.toggle">Seç</span>
+          </button>
+        </div>
+
+        <div class="quick-filters" id="quickFilters" role="group" aria-label="Hızlı filtreler" data-i18n-aria-label="filter.aria">
+          <button type="button" class="filter-chip" data-filter="all" aria-pressed="true" data-i18n="filter.all">Tümü</button>
+          <button type="button" class="filter-chip" data-filter="important" aria-pressed="false" data-i18n="filter.important">Yüksek / Acil</button>
+          <button type="button" class="filter-chip" data-filter="recurring" aria-pressed="false" data-i18n="filter.recurring">Tekrarlayan</button>
+        </div>
+
+        <div class="bulk-bar" id="bulkBar" hidden>
+          <span class="bulk-bar__count" id="bulkCount"></span>
+          <div class="bulk-bar__actions">
+            <button type="button" class="btn btn--soft" id="bulkCompleteBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span data-i18n="select.complete">Tamamla</span>
+            </button>
+            <button type="button" class="btn btn--soft" id="bulkRestoreBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-repeat"></use></svg>
+              <span data-i18n="select.restore">Geri Yükle</span>
+            </button>
+            <button type="button" class="btn btn--danger-ghost" id="bulkDeleteBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+              <span data-i18n="select.delete">Sil</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="bulkCancelBtn" data-i18n="select.cancel">İptal</button>
+          </div>
+        </div>
+
+        <div class="task-area" id="taskArea" aria-live="polite"></div>
+      </main>
+
+      <form class="quick-add" id="quickAddForm" autocomplete="off" novalidate>
+        <div class="quick-add__panel">
+          <div class="quick-dates" id="quickDateChips" role="group" aria-label="Hızlı tarih" data-i18n-aria-label="quick.datesAria">
+            <button type="button" class="quick-date-chip" data-quick-date="today" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+              <span data-i18n="quick.dateToday">Bugün</span>
+            </button>
+            <button type="button" class="quick-date-chip" data-quick-date="tomorrow" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+              <span data-i18n="quick.dateTomorrow">Yarın</span>
+            </button>
+            <button type="button" class="quick-date-chip" data-quick-date="nextWeek" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+              <span data-i18n="quick.dateNextWeek">Haftaya</span>
+            </button>
+          </div>
+          <div class="quick-add__row">
+            <button type="button" class="icon-btn icon-btn--ghost quick-add__voice" id="quickVoiceBtn" aria-label="Sesle ekle" title="Sesle ekle" data-i18n-aria-label="quick.voice" data-i18n-title="quick.voice">
+              <svg class="icon" aria-hidden="true"><use href="#i-mic" id="quickVoiceIconUse"></use></svg>
+            </button>
+            <button type="button" class="icon-btn icon-btn--ghost quick-add__voice quick-add__clip" id="quickClipboardBtn" aria-label="Panodan ekle" title="Panodan ekle" data-i18n-aria-label="quick.clipboard" data-i18n-title="quick.clipboard">
+              <svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>
+            </button>
+            <input class="quick-add__input" id="quickAddInput" type="text" maxlength="300" placeholder="Hızlı görev ekle…" aria-label="Yeni görev başlığı" data-i18n-placeholder="quick.placeholder" data-i18n-aria-label="quick.inputAria">
+            <button type="submit" class="btn btn--primary quick-add__submit">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+              <span data-i18n="quick.addAria">Görevi ekle</span>
+            </button>
+          </div>
+          <div class="quick-add__meta">
+            <label class="quick-add__target" for="quickListSelect">
+              <span class="dot" id="quickListDot" aria-hidden="true"></span>
+              <span class="sr-only" data-i18n="quick.listAria">Hedef liste</span>
+              <select id="quickListSelect" aria-label="Hedef liste" data-i18n-aria-label="quick.listAria"></select>
+            </label>
+            <button type="button" class="quick-add__batch" id="quickBatchBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-list-checks"></use></svg>
+              <span data-i18n="quick.batch">Toplu Ekle</span>
+            </button>
+            <span class="quick-add__hint" id="quickHint"></span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+
+  <!-- Task editor -->
+  <dialog class="modal modal--task" id="taskDialog" aria-labelledby="taskDialogTitle">
+    <form class="modal__card" id="taskForm" novalidate>
+      <header class="modal__head">
+        <h2 class="modal__title" id="taskDialogTitle">Yeni görev</h2>
+        <button type="button" class="icon-btn icon-btn--ghost modal__close" data-close-dialog aria-label="Kapat" data-i18n-aria-label="common.close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal__body">
+        <div class="field">
+          <label class="field__label" for="taskTitle" data-i18n="task.titleLabel">Başlık</label>
+          <input class="field__control" id="taskTitle" type="text" maxlength="300" autocomplete="off" placeholder="Ne yapılacak?" data-i18n-placeholder="task.titlePlaceholder" aria-describedby="taskTitleError">
+          <p class="field__error" id="taskTitleError" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="taskNotes" data-i18n="task.notesLabel">Notlar</label>
+          <textarea class="field__control" id="taskNotes" rows="2" maxlength="4000" placeholder="Ayrıntı, bağlantı veya küçük bir not… (isteğe bağlı)" data-i18n-placeholder="task.notesPlaceholder"></textarea>
+        </div>
+
+        <div class="field-grid field-grid--3">
+          <div class="field">
+            <label class="field__label" for="taskList" data-i18n="task.listLabel">Liste</label>
+            <select class="field__control" id="taskList"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="taskDueDate" data-i18n="task.dueDateLabel">Tarih</label>
+            <input class="field__control" id="taskDueDate" type="date">
+          </div>
+          <div class="field">
+            <label class="field__label" for="taskDueTime" data-i18n="task.dueTimeLabel">Saat</label>
+            <input class="field__control" id="taskDueTime" type="time" disabled>
+          </div>
+        </div>
+        <p class="field-hint" id="taskReminderHint"></p>
+
+        <div class="field-grid field-grid--2">
+          <div class="field">
+            <label class="field__label" for="taskRecurrence" data-i18n="task.recurrenceLabel">Tekrar</label>
+            <select class="field__control" id="taskRecurrence">
+              <option value="none" data-i18n="recurrence.none">Tekrar yok</option>
+              <option value="daily" data-i18n="recurrence.daily">Her gün</option>
+              <option value="weekdays" data-i18n="recurrence.weekdays">Hafta içi</option>
+              <option value="weekly" data-i18n="recurrence.weekly">Her hafta</option>
+              <option value="monthly" data-i18n="recurrence.monthly">Her ay</option>
+              <option value="yearly" data-i18n="recurrence.yearly">Her yıl</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="taskPriority" data-i18n="task.priorityLabel">Öncelik</label>
+            <select class="field__control" id="taskPriority">
+              <option value="low" data-i18n="priority.low">Düşük</option>
+              <option value="normal" data-i18n="priority.normal" selected>Normal</option>
+              <option value="high" data-i18n="priority.high">Yüksek</option>
+              <option value="urgent" data-i18n="priority.urgent">Acil</option>
+            </select>
+          </div>
+        </div>
+        <p class="field-hint" data-i18n="task.recurrenceHint">Tamamlandığında sonraki tekrar otomatik oluşturulur.</p>
+
+        <div class="field">
+          <div class="field__label-row">
+            <span class="field__label" data-i18n="task.subtasksLabel">Alt görevler</span>
+            <span class="field__count" id="subtaskCount"></span>
+          </div>
+          <ul class="subtask-editor" id="subtaskList"></ul>
+          <div class="subtask-add">
+            <input class="field__control" id="subtaskInput" type="text" maxlength="200" autocomplete="off" placeholder="Alt görev ekle…" aria-label="Alt görev ekle…" data-i18n-placeholder="task.subtaskPlaceholder" data-i18n-aria-label="task.subtaskPlaceholder">
+            <button type="button" class="btn btn--soft" id="addSubtaskBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+              <span data-i18n="task.addSubtask">Ekle</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="btn btn--danger-ghost" id="deleteTaskBtn" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+          <span data-i18n="common.delete">Sil</span>
+        </button>
+        <div class="modal__foot-right">
+          <button type="button" class="btn btn--ghost" data-close-dialog data-i18n="common.cancel">İptal</button>
+          <button type="submit" class="btn btn--primary" id="taskSubmitBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+            <span data-i18n="common.save">Kaydet</span>
+          </button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- List editor -->
+  <dialog class="modal modal--list" id="listDialog" aria-labelledby="listDialogTitle">
+    <form class="modal__card" id="listForm" novalidate>
+      <header class="modal__head">
+        <h2 class="modal__title" id="listDialogTitle">Yeni liste</h2>
+        <button type="button" class="icon-btn icon-btn--ghost modal__close" data-close-dialog aria-label="Kapat" data-i18n-aria-label="common.close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal__body">
+        <div class="field">
+          <label class="field__label" for="listName" data-i18n="list.nameLabel">Liste adı</label>
+          <input class="field__control" id="listName" type="text" maxlength="60" autocomplete="off" placeholder="Örn. Seyahat" data-i18n-placeholder="list.namePlaceholder" aria-describedby="listNameError">
+          <p class="field__error" id="listNameError" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <span class="field__label" data-i18n="list.colorLabel">Renk</span>
+          <div class="swatches" id="colorSwatches" role="group" aria-label="Renk" data-i18n-aria-label="list.colorLabel"></div>
+        </div>
+        <p class="field-hint" id="listDefaultHint" data-i18n="list.defaultProtected" hidden>Varsayılan listeler silinemez; adını ve rengini değiştirebilirsin.</p>
+      </div>
+      <footer class="modal__foot">
+        <button type="button" class="btn btn--danger-ghost" id="deleteListBtn" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+          <span data-i18n="common.delete">Sil</span>
+        </button>
+        <div class="modal__foot-right">
+          <button type="button" class="btn btn--ghost" data-close-dialog data-i18n="common.cancel">İptal</button>
+          <button type="submit" class="btn btn--primary">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+            <span data-i18n="common.save">Kaydet</span>
+          </button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog class="modal modal--settings" id="settingsDialog" aria-labelledby="settingsDialogTitle">
+    <div class="modal__card">
+      <header class="modal__head">
+        <h2 class="modal__title" id="settingsDialogTitle" data-i18n="settings.title">Ayarlar</h2>
+        <button type="button" class="icon-btn icon-btn--ghost modal__close" data-close-dialog aria-label="Kapat" data-i18n-aria-label="common.close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal__body settings">
+        <section class="settings-section">
+          <h3 class="settings-section__title" data-i18n="settings.appearance">Görünüm</h3>
+          <div class="setting-row">
+            <span class="setting-row__label" data-i18n="settings.theme">Tema</span>
+            <div class="segmented" role="group" aria-label="Tema" data-i18n-aria-label="settings.theme" data-setting="theme">
+              <button type="button" class="segmented__btn" data-value="dark" aria-pressed="true" data-i18n="settings.themeDark">Koyu</button>
+              <button type="button" class="segmented__btn" data-value="light" aria-pressed="false" data-i18n="settings.themeLight">Açık</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label class="setting-row__label" for="settingsLangSelect" data-i18n="settings.language">Dil</label>
+            <select class="field__control setting-select" id="settingsLangSelect">
+              <option value="tr">Türkçe</option>
+              <option value="fi">Suomi</option>
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="ru">Русский</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="settings-section__title" data-i18n="settings.general">Genel</h3>
+          <div class="setting-row">
+            <div class="setting-row__text">
+              <label class="setting-row__label" for="settingsStartList" data-i18n="settings.startList">Başlangıç listesi</label>
+              <p class="setting-row__hint" data-i18n="settings.startListHint">Hızlı ekleme varsayılan olarak bu listeye yapılır.</p>
+            </div>
+            <select class="field__control setting-select" id="settingsStartList"></select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-row__label" data-i18n="settings.weekStart">Hafta başlangıcı</span>
+            <div class="segmented" role="group" aria-label="Hafta başlangıcı" data-i18n-aria-label="settings.weekStart" data-setting="weekStart">
+              <button type="button" class="segmented__btn" data-value="mon" aria-pressed="true" data-i18n="settings.weekStartMon">Pazartesi</button>
+              <button type="button" class="segmented__btn" data-value="sun" aria-pressed="false" data-i18n="settings.weekStartSun">Pazar</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-row__label" data-i18n="settings.timeFormat">Saat biçimi</span>
+            <div class="segmented" role="group" aria-label="Saat biçimi" data-i18n-aria-label="settings.timeFormat" data-setting="timeFormat">
+              <button type="button" class="segmented__btn" data-value="24h" aria-pressed="true" data-i18n="settings.timeFormat24">24 saat</button>
+              <button type="button" class="segmented__btn" data-value="12h" aria-pressed="false" data-i18n="settings.timeFormat12">12 saat</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label class="setting-row__label" for="settingsSort" data-i18n="settings.sortBy">Varsayılan sıralama</label>
+            <select class="field__control setting-select" id="settingsSort">
+              <option value="date" data-i18n="sort.date">Tarihe göre</option>
+              <option value="alpha" data-i18n="sort.alpha">Alfabetik</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="settings-section__title" data-i18n="settings.notifications">Hatırlatıcılar</h3>
+          <div class="setting-row">
+            <div class="setting-row__text">
+              <label class="setting-row__label" for="settingsSummaryTime" data-i18n="settings.dailySummaryTime">Günlük özet saati</label>
+              <p class="setting-row__hint" data-i18n="settings.dailySummaryHint">Uygulama açıkken bugünkü görevlerin özeti bu saatte bildirilir.</p>
+            </div>
+            <input class="field__control setting-time" id="settingsSummaryTime" type="time" step="60">
+          </div>
+          <div class="notif-box">
+            <p class="notif-status" id="notifStatus"></p>
+            <button type="button" class="btn btn--soft" id="enableNotifBtn" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+              <span data-i18n="settings.enableNotifications">Bildirimleri aç</span>
+            </button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-row__text">
+              <label class="setting-row__label" for="settingsNotifySound" data-i18n="settings.notifySound">Bildirim sesi</label>
+              <p class="setting-row__hint" data-i18n="settings.notifySoundHint">Zamanı gelen görevlerde kısa bir bip çalar.</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="settingsNotifySound">
+              <span class="toggle__track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-row__text">
+              <label class="setting-row__label" for="settingsNotifyVibrate" data-i18n="settings.notifyVibrate">Titreşim</label>
+              <p class="setting-row__hint" data-i18n="settings.notifyVibrateHint">Destekleyen cihazlarda titreşir.</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="settingsNotifyVibrate">
+              <span class="toggle__track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-row__text">
+              <label class="setting-row__label" for="settingsNotifySpeak" data-i18n="settings.notifySpeak">Görev başlığını sesli oku</label>
+              <p class="setting-row__hint" data-i18n="settings.notifySpeakHint">Hatırlatıcıda görevin başlığı okunur.</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="settingsNotifySpeak">
+              <span class="toggle__track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="settings-section__title" data-i18n="settings.data">Veriler</h3>
+          <p class="settings-section__hint" data-i18n="settings.dataHint">Tüm veriler yalnızca bu cihazda saklanır. Hesap veya sunucu yoktur.</p>
+          <div class="data-actions">
+            <button type="button" class="btn btn--outline" id="exportJsonBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              <span data-i18n="settings.exportJson">JSON yedek indir</span>
+            </button>
+            <button type="button" class="btn btn--outline" id="importJsonBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+              <span data-i18n="settings.importJson">JSON yedeği yükle</span>
+            </button>
+            <button type="button" class="btn btn--outline" id="exportIcsBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar-export"></use></svg>
+              <span data-i18n="settings.exportIcs">Takvime aktar (.ics)</span>
+            </button>
+          </div>
+          <input class="sr-only" id="importFileInput" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+          <button type="button" class="btn btn--danger-outline btn--block" id="resetDataBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+            <span data-i18n="settings.reset">Tüm verileri sıfırla</span>
+          </button>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="settings-section__title" data-i18n="settings.about">Hakkında</h3>
+          <p class="settings-section__hint" data-i18n="settings.aboutText">TaskFlow çevrimdışı çalışan bir günlük planlayıcıdır. Verilerin bu cihazda kalır.</p>
+          <p class="version-line" id="appVersion"></p>
+        </section>
+      </div>
+      <footer class="modal__foot modal__foot--end">
+        <button type="button" class="btn btn--soft" data-close-dialog data-i18n="common.close">Kapat</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Batch add -->
+  <dialog class="modal modal--task" id="batchDialog" aria-labelledby="batchDialogTitle">
+    <form class="modal__card" id="batchForm" novalidate>
+      <header class="modal__head">
+        <h2 class="modal__title" id="batchDialogTitle" data-i18n="batch.title">Toplu görev ekle</h2>
+        <button type="button" class="icon-btn icon-btn--ghost modal__close" data-close-dialog aria-label="Kapat" data-i18n-aria-label="common.close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal__body">
+        <div class="field">
+          <label class="field__label" for="batchInput" data-i18n="batch.label">Görevler</label>
+          <textarea class="field__control" id="batchInput" rows="6" maxlength="12000" placeholder="Her satıra bir görev yaz…" data-i18n-placeholder="batch.placeholder" aria-label="Görevler, her satıra bir tane" data-i18n-aria-label="batch.inputAria" aria-describedby="batchError"></textarea>
+          <p class="field__error" id="batchError" role="alert" hidden></p>
+          <p class="field-hint" data-i18n="batch.hint">Her satır ayrı bir görev olur.</p>
+        </div>
+        <div class="field-grid field-grid--2">
+          <div class="field">
+            <label class="field__label" for="batchList" data-i18n="batch.listLabel">Liste</label>
+            <select class="field__control" id="batchList"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="batchDueDate" data-i18n="batch.dateLabel">Tarih</label>
+            <input class="field__control" id="batchDueDate" type="date">
+          </div>
+        </div>
+      </div>
+      <footer class="modal__foot modal__foot--end">
+        <button type="button" class="btn btn--ghost" data-close-dialog data-i18n="common.cancel">İptal</button>
+        <button type="submit" class="btn btn--primary">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          <span data-i18n="batch.add">Hepsini ekle</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Daily summary -->
+  <dialog class="modal modal--summary" id="summaryDialog" aria-labelledby="summaryDialogTitle">
+    <div class="modal__card">
+      <header class="modal__head">
+        <h2 class="modal__title" id="summaryDialogTitle" data-i18n="summary.title">Gün Özeti</h2>
+        <button type="button" class="icon-btn icon-btn--ghost modal__close" data-close-dialog aria-label="Kapat" data-i18n-aria-label="common.close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal__body" id="summaryBody"></div>
+      <footer class="modal__foot modal__foot--end">
+        <button type="button" class="btn btn--soft" data-close-dialog data-i18n="common.close">Kapat</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Confirm dialog -->
+  <dialog class="modal modal--confirm" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+    <div class="modal__card">
+      <div class="modal__body">
+        <div class="confirm-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></div>
+        <h2 class="modal__title" id="confirmTitle"></h2>
+        <p class="confirm-text" id="confirmBody"></p>
+      </div>
+      <footer class="modal__foot modal__foot--end">
+        <button type="button" class="btn btn--ghost" id="confirmCancelBtn" data-i18n="common.cancel">İptal</button>
+        <button type="button" class="btn btn--danger" id="confirmOkBtn">Sil</button>
+      </footer>
+    </div>
+  </dialog>
+</body>
+</html>
